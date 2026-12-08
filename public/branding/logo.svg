@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40" width="240" height="40" role="img" aria-label="LONG and SHORT TOOL">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 30 L14 20 L20 25 L32 12" stroke="#16A36A" stroke-width="3.5"/>
+    <path d="M26 12 H32 V18" stroke="#16A36A" stroke-width="3.5"/>
+    <path d="M4 12 L10 18 L15 14 L22 22" stroke="#E04F5F" stroke-width="3" opacity="0.9"/>
+  </g>
+  <text x="44" y="27" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#F5F7FA" letter-spacing="0.5">LONG &amp; SHORT TOOL</text>
+</svg>

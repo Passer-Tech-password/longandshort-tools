@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+
+  /* Typography — system stacks avoid a network dependency at build time. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Safe-area aware layout variables (notches / home indicators) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-height: 4rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-base text-content antialiased;
+    min-height: 100dvh;
+    /* Prevent horizontal scroll on small devices */
+    overflow-x: hidden;
+  }
+
+  /* Touch-friendly defaults */
+  button,
+  a,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply bg-base-soft border border-line text-content;
+    font-size: 16px; /* prevent iOS zoom on focus */
+  }
+
+  ::selection {
+    @apply bg-long/30;
+  }
+
+  /* Scrollbars (desktop-class tablets with pointer) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #344452 transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: #344452;
+    border-radius: 9999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Shell paddings that respect safe areas */
+  .safe-top {
+    padding-top: var(--safe-top);
+  }
+  .safe-bottom {
+    padding-bottom: var(--safe-bottom);
+  }
+  .pb-nav {
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 0.5rem);
+  }
+
+  .container-app {
+    @apply mx-auto w-full max-w-5xl px-4 md:px-6;
+  }
+
+  /* Focus ring used across interactive elements */
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-long/60 focus-visible:ring-offset-0;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-base-card shadow-card;
+  }
+
+  .divider {
+    @apply border-t border-line-soft;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-base-raised;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/5 to-transparent;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="LONG and SHORT TOOL logo">
+  <rect width="64" height="64" rx="14" fill="#101820"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#344452" stroke-width="2"/>
+  <path d="M14 42 L26 30 L34 36 L50 20" fill="none" stroke="#16A36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 20 H50 V30" fill="none" stroke="#16A36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 22 L22 30 L28 26 L38 36" fill="none" stroke="#E04F5F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+</svg>

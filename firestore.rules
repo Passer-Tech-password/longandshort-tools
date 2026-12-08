@@ -1,0 +1,115 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LONG & SHORT TOOL — Cloud Firestore security rules
+//
+// Principles:
+//   • A user may only read and write their own data.
+//   • Financial records that must be tamper-proof (subscriptions, payments,
+//     notifications) are written by the backend only. The Admin SDK used by
+//     Cloud Functions and the Next.js route handlers bypasses these rules.
+//   • Roles are never writable by a normal user — only a Super Admin may change
+//     a role, and only the backend may create a role in the first place.
+//   • Everything else is denied by default.
+// ─────────────────────────────────────────────────────────────────────────────
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && uid() == userId;
+    }
+
+    function userRole(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        ? get(/databases/$(database)/documents/users/$(userId)).data.role
+        : null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userRole(uid()) in ['admin', 'super_admin'];
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && userRole(uid()) == 'super_admin';
+    }
+
+    // Only these keys may be present when a user creates their own profile.
+    function createsOwnProfileSafely() {
+      return request.resource.data.uid == uid()
+        && !('role' in request.resource.data);
+    }
+
+    // ── Users (profile + settings) ───────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId) && createsOwnProfileSafely();
+
+      // A user may edit their own profile/settings but NOT their role.
+      // A Super Admin may change anyone's role.
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role)
+        || isSuperAdmin();
+
+      allow delete: if isOwner(userId);
+    }
+
+    // ── Journal trades (owner only) ──────────────────────────────────────────
+    match /users/{userId}/journal_trades/{tradeId} {
+      allow read, create, update, delete: if isOwner(userId);
+    }
+
+    // ── Price alerts (owner only) ────────────────────────────────────────────
+    match /users/{userId}/alerts/{alertId} {
+      allow read, create, update, delete: if isOwner(userId);
+    }
+
+    // ── Notifications ────────────────────────────────────────────────────────
+    // Created by the backend only. A user may read, mark as read and delete.
+    match /users/{userId}/notifications/{notificationId} {
+      allow read: if isOwner(userId);
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isOwner(userId);
+      allow create: if false;
+    }
+
+    // ── Subscriptions (backend authoritative) ────────────────────────────────
+    match /subscriptions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if false;
+    }
+
+    // ── Payments (backend authoritative) ─────────────────────────────────────
+    match /payments/{reference} {
+      allow read: if isSignedIn() && (resource.data.userId == uid() || isAdmin());
+      allow write: if false;
+    }
+
+    // ── Plan catalogue (readable, backend-managed) ───────────────────────────
+    match /subscription_plans/{planId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ── Audit log (backend-only writes, admin reads) ─────────────────────────
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ── Default deny ─────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
